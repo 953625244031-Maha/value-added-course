@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTML Media and Table</title>
+</head>
+<body>
+
+    <h1>HTML Media and Table Example</h1>
+
+    <h2>1. Image</h2>
+    <img src="image.jpg" width="200" height="150"
+         alt="Sample Image">
+
+    <h2>2. Audio</h2>
+    <audio controls>
+        <source src="audio.mp3" type="audio/mpeg">
+        Your browser does not support audio.
+    </audio>
+
+    <h2>3. Video</h2>
+    <video width="320" height="200" controls>
+        <source src="video.mp4" type="video/mp4">
+        Your browser does not support video.
+    </video>
+
+    <h2>4. Student Table</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Year</th>
+        </tr>
+
+        <tr>
+            <td>Arun</td>
+            <td>CSE</td>
+            <td>II</td>
+        </tr>
+
+        <tr>
+            <td>Priya</td>
+            <td>CSBS</td>
+            <td>II</td>
+        </tr>
+
+        <tr>
+            <td>Rahul</td>
+            <td>IT</td>
+            <td>II</td>
+        </tr>
+    </table>
+
+</body>
+</html>
