@@ -1,0 +1,86 @@
+
+import { useState } from "react";
+import "./styles.css";
+
+const MOODS = {
+  sunny: {
+    label: "Sunny",
+    emoji: "☀️",
+    bg: "linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)",
+    text: "Bright, energetic, and ready to build!"
+  },
+  ocean: {
+    label: "Ocean",
+    emoji: "🌊",
+    bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)",
+    text: "Calm waves, clear focus, and steady progress."
+  },
+  berry: {
+    label: "Berry",
+    emoji: "🍇",
+    bg: "linear-gradient(135deg, #b721ff 0%, #21d4fd 100%)",
+    text: "Playful, bold, and full of creative sparks."
+  }
+};
+
+export default function App() {
+  const [moodKey, setMoodKey] = useState("sunny");
+  const current = MOODS[moodKey];
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: current.bg,
+        fontFamily: "sans-serif",
+        padding: "1.5rem",
+        transition: "background 0.35s ease"
+      }}
+    >
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.92)",
+          borderRadius: "20px",
+          padding: "2rem",
+          maxWidth: "380px",
+          width: "100%",
+          textAlign: "center",
+          boxShadow: "0 16px 40px rgba(0, 0, 0, 0.18)"
+        }}
+      >
+        <div style={{ fontSize: "3rem" }}>{current.emoji}</div>
+        <h2 style={{ margin: "0.5rem 0", color: "#1e293b" }}>
+          {current.label} Vibe
+        </h2>
+        <p style={{ color: "#475569", marginBottom: "1.5rem" }}>
+          {current.text}
+        </p>
+
+        <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+          {Object.keys(MOODS).map((key) => (
+            <button
+              key={key}
+              onClick={() => setMoodKey(key)}
+              style={{
+                padding: "0.55rem 0.9rem",
+                borderRadius: "999px",
+                border: "none",
+                cursor: "pointer",
+                fontWeight: "bold",
+                color: "#fff",
+                backgroundColor: moodKey === key ? "#0f172a" : "#64748b"
+              }}
+            >
+              {MOODS[key].label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
