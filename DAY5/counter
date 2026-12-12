@@ -1,0 +1,32 @@
+import { useState } from "react";
+import "./styles.css";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "3rem" }}>
+      <h2>Step 3: Counter</h2>
+      <h3>Count: {count}</h3>
+
+      <button onClick={() => setCount((prev) => prev + 1)}>+1</button>
+
+      <button
+        onClick={() => setCount((prev) => (prev > 0 ? prev - 1 : 0))}
+        style={{ marginLeft: "8px" }}
+      >
+        -1
+      </button>
+
+      <button
+        onClick={() => setCount(0)}
+        style={{ marginLeft: "8px" }}
+      >
+        Reset
+      </button>
+    </div>
+  );
+}
+
+
+Displaying Screenshot 2026-12-11 102918.png. 
