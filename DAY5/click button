@@ -1,0 +1,16 @@
+import { useState } from "react";
+import "./styles.css";
+
+export default function App() {
+  const [message, setMessage] = useState("Hello! Click the button.");
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "3rem" }}>
+      <h2>Step 2: Change Text</h2>
+      <p>{message}</p>
+      <button onClick={() => setMessage("You clicked the button!")}>
+        Update Text
+      </button>
+    </div>
+  );
+}
