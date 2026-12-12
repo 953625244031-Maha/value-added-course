@@ -1,0 +1,256 @@
+import React, { useState } from "react";
+
+export default function App() {
+  const [player1, setPlayer1] = useState("");
+  const [player2, setPlayer2] = useState("");
+  const [result, setResult] = useState("Let's Play!");
+  const [score1, setScore1] = useState(0);
+  const [score2, setScore2] = useState(0);
+  const [effect, setEffect] = useState("");
+  const [effectKey, setEffectKey] = useState(0);
+
+  // Sound effects
+  function playSound(type) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function noiseBurst(start, duration, volume, frequency) {
+      const length = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      source.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.value = frequency;
+      gain.gain.setValueAtTime(volume, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      source.start(start);
+    }
+
+    if (type === "win") {
+      // Applause / clapping
+      for (let i = 0; i < 15; i++) {
+        noiseBurst(ctx.currentTime + i * 0.13, 0.09, 0.25, 2500);
+      }
+    }
+
+    if (type === "bomb") {
+      // Explosion sound
+      noiseBurst(ctx.currentTime, 1.2, 0.9, 900);
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(120, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(25, ctx.currentTime + 1);
+
+      gain.gain.setValueAtTime(0.5, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1);
+    }
+
+    if (type === "tie") {
+      noiseBurst(ctx.currentTime, 0.25, 0.15, 1200);
+    }
+  }
+
+  function play(choice) {
+    const choices = ["Stone", "Paper", "Scissors"];
+    const computerChoice = choices[Math.floor(Math.random() * 3)];
+
+    setPlayer1(choice);
+    setPlayer2(computerChoice);
+    setEffectKey((k) => k + 1);
+
+    if (choice === computerChoice) {
+      setResult("🤝 It's a Tie!");
+      setEffect("tie");
+      playSound("tie");
+    } else if (
+      (choice === "Stone" && computerChoice === "Scissors") ||
+      (choice === "Paper" && computerChoice === "Stone") ||
+      (choice === "Scissors" && computerChoice === "Paper")
+    ) {
+      setResult("🎉 Player 1 Wins!");
+      setScore1((s) => s + 1);
+      setEffect("win");
+      playSound("win");
+    } else {
+      setResult("💥 Player 2 Wins!");
+      setScore2((s) => s + 1);
+      setEffect("bomb");
+      playSound("bomb");
+    }
+  }
+
+  function reset() {
+    setPlayer1("");
+    setPlayer2("");
+    setResult("Let's Play!");
+    setScore1(0);
+    setScore2(0);
+    setEffect("");
+  }
+
+  return (
+    <div style={styles.body}>
+      <style>{`
+        .clap {
+          animation: clap 0.4s infinite alternate;
+        }
+
+        @keyframes clap {
+          from { transform: scale(1) rotate(-5deg); }
+          to { transform: scale(1.3) rotate(5deg); }
+        }
+
+        .fire {
+          animation: fire 0.7s infinite alternate;
+        }
+
+        @keyframes fire {
+          from { transform: scale(0.8); opacity: 0.7; }
+          to { transform: scale(1.3); opacity: 1; }
+        }
+
+        .explosion {
+          animation: boom 0.8s ease-out;
+        }
+
+        @keyframes boom {
+          0% { transform: scale(0.1); opacity: 0; }
+          40% { transform: scale(1.5); opacity: 1; }
+          100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .tie {
+          animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce {
+          from { transform: translateY(0); }
+          to { transform: translateY(-15px); }
+        }
+      `}</style>
+
+      <div style={styles.game}>
+        <h1>✊ Stone Paper Scissors ✂️</h1>
+        <h3>Two Player Game</h3>
+
+        <h2>👤 Player 1 (You)</h2>
+        <p>Choose Your Move</p>
+
+        <button style={styles.button} onClick={() => play("Stone")}>
+          ✊ Stone
+        </button>
+
+        <button style={styles.button} onClick={() => play("Paper")}>
+          📄 Paper
+        </button>
+
+        <button style={styles.button} onClick={() => play("Scissors")}>
+          ✂️ Scissors
+        </button>
+
+        <hr />
+
+        <h2>🤖 Player 2</h2>
+        <h3>Player 2 Choice: {player2 || "-"}</h3>
+        <h3>Player 1 Choice: {player1 || "-"}</h3>
+
+        <h2 style={{ color: "#e67e22" }}>{result}</h2>
+
+        {effect === "win" && (
+          <div key={effectKey} className="clap" style={{ fontSize: "55px" }}>
+            👏👏👏🎉👏👏👏
+          </div>
+        )}
+
+        {effect === "bomb" && (
+          <div key={effectKey} className="explosion">
+            <div className="fire" style={{ fontSize: "65px" }}>
+              💥🔥💣🔥💥
+            </div>
+            <h2 style={{ color: "red" }}>BOOOOM!!!</h2>
+          </div>
+        )}
+
+        {effect === "tie" && (
+          <div key={effectKey} className="tie" style={{ fontSize: "45px" }}>
+            🤝✨🤝
+          </div>
+        )}
+
+        <hr />
+
+        <h2>🏆 Score Board</h2>
+        <h3>Player 1: {score1}</h3>
+        <h3>Player 2: {score2}</h3>
+
+        <button style={styles.reset} onClick={reset}>
+          🔄 Reset Game
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  body: {
+    minHeight: "100vh",
+    background: "linear-gradient(135deg, #74ebd5, #9face6)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    fontFamily: "Arial",
+    padding: "20px",
+  },
+
+  game: {
+    background: "white",
+    padding: "30px",
+    borderRadius: "20px",
+    textAlign: "center",
+    maxWidth: "500px",
+    width: "100%",
+    boxShadow: "0 5px 20px gray",
+  },
+
+  button: {
+    padding: "12px",
+    margin: "7px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#3498db",
+    color: "white",
+    fontSize: "16px",
+    cursor: "pointer",
+  },
+
+  reset: {
+    padding: "12px 25px",
+    background: "#e74c3c",
+    color: "white",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    fontSize: "16px",
+  },
+};
